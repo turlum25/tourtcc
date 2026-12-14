@@ -241,8 +241,10 @@ static void tal_free_impl(TinyAlloc **pal, void *p TAL_DEBUG_PARAMS)
         header->line_num = -header->line_num;
 #endif
     al = *pal;
-    while ((uint8_t*)p < al->buffer || (uint8_t*)p > al->bufend)
+    while (al && ((uint8_t*)p < al->buffer || (uint8_t*)p > al->bufend))
         al = *(pal = &al->next);
+    if (!al)
+        return;
     if (0 == --al->nb_allocs) {
         *pal = al->next;
         if ((al->bufend - al->buffer) > al->size) {
@@ -257,6 +259,7 @@ static void tal_free_impl(TinyAlloc **pal, void *p TAL_DEBUG_PARAMS)
         al->p = (uint8_t*)header;
     }
 }
+
 
 static void *tal_realloc_impl(TinyAlloc **pal, void *p, unsigned size TAL_DEBUG_PARAMS)
 {
